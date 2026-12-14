@@ -1,20 +1,20 @@
 using System;
-using DGP.EventBus.Bridges;
+using DGP.EventBus;
 using UnityEditor;
 using VoidCat.Lookout;
 
 namespace DGP.EventBus.Lookout {
 
-    /// <summary>Forwards every raise the EventBus reports on its debug bridge (<see cref="EventBusBridge.OnEventRaised"/>,
-    /// the event's type only, before its handlers run) to Lookout, so raises pulse live in the Lookout graph and reach its
-    /// Trace. No payload or call site: the bridge doesn't pass them. Lookout's probe does nothing unless Play is on and a
-    /// Lookout window is open. See Documentation~/Lookout.md.</summary>
+    /// <summary>Forwards every raise the EventBus reports on <see cref="EventBusDiagnostics.EventRaised"/> (the event's
+    /// type only, just before its handlers run, on any bus) to Lookout, so raises pulse live in the Lookout graph and
+    /// reach its Trace. No payload or call site: the event doesn't pass them. Lookout's probe does nothing unless Play is
+    /// on and a Lookout window is open. See Documentation~/Lookout.md.</summary>
     [InitializeOnLoad]
     internal static class EventBusLookoutHook {
 
         static EventBusLookoutHook() {
-            EventBusBridge.OnEventRaised -= Forward;
-            EventBusBridge.OnEventRaised += Forward;
+            EventBusDiagnostics.EventRaised -= Forward;
+            EventBusDiagnostics.EventRaised += Forward;
         }
 
         // "(object)null" picks the (Type, object) overload. A bare null binds to RecordRaise<Type>, and every raise

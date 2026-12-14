@@ -34,35 +34,35 @@ What the scan finds:
 
 ## 3. Live pulses and the Trace
 
-Lookout's weaver instruments its own EventBus, not this one. So nothing pulses on its own. This EventBus
-reports every raise through its own debug bridge (`EventBusBridge.OnEventRaised`, in the package's
-`EventBus.Bridges` assembly). A small editor script forwards it to Lookout.
+Lookout's weaver instruments its own EventBus, not this one. So nothing pulses on its own. From 2.0, this EventBus
+reports every raise on `EventBusDiagnostics.EventRaised` (in the main `DGP.EventBus` assembly), just before the
+handlers run, on any bus or container. A small editor script forwards it to Lookout.
 
 1. Create an `Editor` folder beside your code with an assembly definition that:
    - includes only the **Editor** platform
-   - references `EventBus.Bridges` and `VoidCat.Lookout.Editor`
+   - references `DGP.EventBus` and `VoidCat.Lookout.Editor`
    - has the define constraint `!LOOKOUT_DISABLED`. Then a project that turns Lookout off still compiles.
 2. Add this script. Both it and that assembly definition are in `Documentation~/Lookout/`: copy them into an
    `Editor` folder in your project (Unity doesn't compile folders ending in `~`).
 
 ```csharp
 using System;
-using DGP.EventBus.Bridges;
+using DGP.EventBus;
 using UnityEditor;
 using VoidCat.Lookout;
 
 namespace DGP.EventBus.Lookout {
 
-    /// <summary>Forwards every raise the EventBus reports on its debug bridge (<see cref="EventBusBridge.OnEventRaised"/>,
-    /// the event's type only, before its handlers run) to Lookout, so raises pulse live in the Lookout graph and reach its
-    /// Trace. No payload or call site: the bridge doesn't pass them. Lookout's probe does nothing unless Play is on and a
-    /// Lookout window is open. See Documentation~/Lookout.md.</summary>
+    /// <summary>Forwards every raise the EventBus reports on <see cref="EventBusDiagnostics.EventRaised"/> (the event's
+    /// type only, just before its handlers run, on any bus) to Lookout, so raises pulse live in the Lookout graph and
+    /// reach its Trace. No payload or call site: the event doesn't pass them. Lookout's probe does nothing unless Play is
+    /// on and a Lookout window is open. See Documentation~/Lookout.md.</summary>
     [InitializeOnLoad]
     internal static class EventBusLookoutHook {
 
         static EventBusLookoutHook() {
-            EventBusBridge.OnEventRaised -= Forward;
-            EventBusBridge.OnEventRaised += Forward;
+            EventBusDiagnostics.EventRaised -= Forward;
+            EventBusDiagnostics.EventRaised += Forward;
         }
 
         // "(object)null" picks the (Type, object) overload. A bare null binds to RecordRaise<Type>, and every raise
@@ -74,8 +74,12 @@ namespace DGP.EventBus.Lookout {
 
 3. Open the Lookout window, press Play, and raise events. Each raise pulses its node and appears in the Trace.
 
-The bridge passes neither the payload nor the call site. So the Trace shows each event's type and frame, but no
+`EventRaised` passes neither the payload nor the call site. So the Trace shows each event's type and frame, but no
 payload fields, and the pulse starts at the node rather than at the raising method.
+
+**Before 2.0** the same report came from a debug bridge (`EventBusBridge.OnEventRaised` in an `EventBus.Bridges`
+assembly), which 2.0 removed. On 1.x, reference `EventBus.Bridges` instead of `DGP.EventBus` and subscribe to
+`EventBusBridge.OnEventRaised`; the rest of the script is the same.
 
 **Async handlers that really wait** (`await UniTask.Delay(…)`) need the bus's `RaiseAsync`. The synchronous `Raise`
 blocks on an async handler's result, and UniTask throws "Not yet completed" when the handler hasn't finished. This
