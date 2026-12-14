@@ -7,7 +7,7 @@ this EventBus (`com.dgp.eventbus`): the graph from a scan, and live pulses and t
 ## 1. Install the library
 
 1. Window ▸ Package Manager ▸ **+** ▸ **Install package from git URL**, and enter
-   `https://github.com/VoidCatGames/Dan_EventBus.git`.
+   `https://github.com/DanLGameDev/EventBus.git`.
 2. **Async handlers (optional).** This package compiles its UniTask support only with the `UNITASK_SUPPORT`
    scripting define. If your handlers return `UniTask`, install UniTask and add `UNITASK_SUPPORT` under Project
    Settings ▸ Player ▸ Other Settings ▸ Scripting Define Symbols. Lookout itself doesn't read this define.
