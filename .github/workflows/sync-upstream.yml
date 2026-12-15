@@ -19,7 +19,10 @@ jobs:
     steps:
       - name: Merge upstream into the default branch
         env:
-          GH_TOKEN: ${{ github.token }}
+          # The built-in github.token cannot update files in .github/workflows/, so a
+          # sync that brings in upstream workflow changes fails with HTTP 422. SYNC_TOKEN
+          # is a fine-grained token with Contents + Workflows write access.
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
           REPO: ${{ github.repository }}
           BRANCH: ${{ github.event.repository.default_branch }}
         run: gh api --method POST "repos/$REPO/merge-upstream" -f branch="$BRANCH"
